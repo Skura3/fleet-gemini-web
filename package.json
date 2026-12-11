@@ -1,0 +1,36 @@
+{
+  "name": "antigravity-fleet-gemini-web",
+  "version": "1.2.0",
+  "license": "MIT",
+  "type": "module",
+  "description": "Cross-platform multi-agent orchestration plugin (Brain-Cerebellum-Limbs), zero-cost Gemini Web bridge, and shared memory nest for Antigravity.",
+  "keywords": [
+    "antigravity",
+    "multi-agent",
+    "mcp",
+    "orchestrator",
+    "gemini-web-bridge",
+    "worktree",
+    "memory-nest"
+  ],
+  "bin": {
+    "fleet": "./bin/fleet.mjs"
+  },
+  "scripts": {
+    "test": "node --no-warnings --test \"tests/*.test.mjs\"",
+    "install:win": "powershell -NoProfile -ExecutionPolicy Bypass -File ./install.ps1",
+    "install:unix": "bash ./install.sh"
+  },
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "author": "Skura3",
+  "homepage": "https://github.com/Skura3/fleet-gemini-web#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Skura3/fleet-gemini-web.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Skura3/fleet-gemini-web/issues"
+  }
+}

@@ -1,0 +1,35 @@
+# OS & Editor metadata
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.swp
+*.swo
+.idea/
+.vscode/
+
+# Node / Build artifacts
+node_modules/
+npm-debug.log*
+*.tgz
+*.zip
+
+# Runtime user data, credentials & local browser profiles (NEVER commit!)
+plugin_data/
+profiles/
+memory-nest/
+memory-cache/
+settings.json
+secrets.json
+bridge-state.json
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+*.db
+.env
+.env.*
+!.env.example
+
+# Temporary scratch / debug scripts
+.review-*
+scratch/
+tmp/

@@ -1,0 +1,50 @@
+name: Fleet Cross-Platform CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Test (${{ matrix.os }} / Node ${{ matrix.node }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        node: ['22.13.1', '24']
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js ${{ matrix.node }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+
+      - name: Verify zero CRLF in POSIX scripts (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          python3 - <<'PY'
+          import pathlib, sys
+          bad = []
+          for p in pathlib.Path('.').rglob('*'):
+              if '.git' in p.parts or not p.is_file() or p.suffix == '.cmd':
+                  continue
+              data = p.read_bytes()
+              if b'\r\n' in data:
+                  bad.append(str(p))
+          if bad:
+              print("CRLF detected in:", bad)
+              sys.exit(1)
+          print("OK: Pure LF verified across repository.")
+          PY
+
+      - name: Run full cross-platform test suite
+        run: node --no-warnings --test "tests/*.test.mjs"

@@ -1,0 +1,14 @@
+{
+  "name": "fleet",
+  "displayName": "Fleet",
+  "version": "1.2.0",
+  "description": "多平台 Agent 协同编排插件：大脑-小脑-手脚分层调度，融合 Gemini 网页端零 API 费用桥接、豆包 CLI 模型池、四协议第三方 API、ACP 外部 Agent、Worktree 隔离审查与双层共享记忆巢。",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "查看当前 Fleet 舰队状态、可用模型路由表与记忆巢同步状态",
+    "用大脑-小脑-手脚模式拆解并并行完成一个前后端开发任务",
+    "启动 Gemini 网页端桥接，零 API 费用完成本地代码修改或独立复核"
+  ],
+  "author": "Skura3",
+  "repository": "https://github.com/Skura3/fleet-gemini-web"
+}

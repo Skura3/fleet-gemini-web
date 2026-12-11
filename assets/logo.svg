@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" fill="none">
+  <rect x="13" y="13" width="102" height="102" rx="22" fill="#0F172A" stroke="#38BDF8" stroke-width="4"/>
+  <!-- Brain (top orchestrator node) -->
+  <circle cx="64" cy="37" r="12" fill="#38BDF8"/>
+  <circle cx="64" cy="37" r="5.5" fill="#0F172A"/>
+  <!-- Cerebellum hub -->
+  <polygon points="64,54 75,64 64,74 53,64" fill="#F59E0B" stroke="#FDE68A" stroke-width="2"/>
+  <!-- Neural links to limbs -->
+  <path d="M64 49V54M55 66L36 84M64 74V84M73 66L92 84" stroke="#94A3B8" stroke-width="3.5" stroke-linecap="round"/>
+  <!-- Three specialized limb nodes -->
+  <circle cx="34" cy="89" r="9" fill="#34D399"/>
+  <circle cx="64" cy="91" r="9" fill="#A78BFA"/>
+  <circle cx="94" cy="89" r="9" fill="#FB7185"/>
+</svg>

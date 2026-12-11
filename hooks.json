@@ -1,0 +1,37 @@
+{
+  "fleet-memory-and-session": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "node --no-warnings ./scripts/fleet-hook.mjs SessionStart",
+        "timeout": 15
+      }
+    ],
+    "PreInvocation": [
+      {
+        "type": "command",
+        "command": "node --no-warnings ./scripts/fleet-hook.mjs PreInvocation",
+        "timeout": 8
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "call_mcp_tool|mcp_fleet_.*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node --no-warnings ./scripts/fleet-hook.mjs PreToolUse",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "type": "command",
+        "command": "node --no-warnings ./scripts/fleet-hook.mjs Stop",
+        "timeout": 20
+      }
+    ]
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "command": "node",
+  "args": [
+    "--no-warnings",
+    "main.mjs",
+    "--sidecar-id=fleet-console"
+  ],
+  "env": {},
+  "restart_policy": "always",
+  "display_name": "Fleet",
+  "description": "Fleet 多平台大脑-小脑-手脚协同控制台：一键启停开关、模型与推理强度路由、Codex 额度锁、双模共享记忆巢与多模态插槽。",
+  "has_web_ui": true,
+  "agent_permissions": {
+    "allows_user_interactions": false
+  },
+  "ui_config": {
+    "display_name": "Fleet",
+    "views": [
+      {
+        "path": "/",
+        "entrypoint": "SIDECAR_UI_ENTRYPOINT_AUX_PANE",
+        "title": "Fleet"
+      }
+    ]
+  }
+}

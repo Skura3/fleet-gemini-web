@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Fleet Console</title>
+  <script src="/preload.js"></script>
+  <link rel="stylesheet" href="/styles.css?v=1.7.0" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="dot" id="brand-dot"></span>
+      <div>
+        <div class="title">Fleet 协同控制台</div>
+        <div class="subtitle" id="status-line">正在连接小脑核心...</div>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="power-switch on" id="btn-master-toggle" type="button" title="一键开启或关闭 Fleet 自动协同（无需重启 Antigravity）">
+        <span class="power-dot"></span>
+        <span id="master-toggle-label">已启用协同 · 点击关闭</span>
+      </button>
+      <button class="btn ghost small" id="btn-refresh" type="button">刷新</button>
+    </div>
+  </header>
+
+  <div class="paused-banner" id="paused-banner" hidden>
+    <strong>Fleet 自动协同已关闭</strong> — 当前已切换为 Antigravity 原生单智能体模式（已配置的模型路由与第三方 API Key 均完整保留，点击右上角「点击启用」随时恢复）。
+  </div>
+
+  <div class="approvals-banner" id="approvals-banner" hidden></div>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-tab="fleet">舰队与路由</button>
+    <button class="tab" data-tab="direct">直连对话 (应急舱)</button>
+    <button class="tab" data-tab="providers">厂商 API 接入 (CC-Switch)</button>
+    <button class="tab" data-tab="runs">DAG 与黑板</button>
+    <button class="tab" data-tab="memory">共享记忆巢</button>
+    <button class="tab" data-tab="slots">多模态插槽</button>
+  </nav>
+
+  <main>
+    <section class="panel active" id="tab-fleet">
+      <div class="section-head">
+        <h2>平台状态与额度保护</h2>
+        <button class="btn primary small" id="btn-goto-import" type="button">+ 导入 / 添加厂商 API</button>
+      </div>
+      <div class="provider-grid" id="provider-grid"></div>
+
+      <div class="card gweb-panel" id="gweb-panel" style="margin-top:12px">
+        <div class="card-head">
+          <div>
+            <div class="route-title">Gemini 网页端额度引擎（零 API 费用）</div>
+            <div class="route-desc">复用已登录的 Gemini 网页版完成推理，不消耗任何 API 额度 · Edge / Chromium 自动挂载扩展，Chrome 137+ 需手动 Load unpacked 一次</div>
+          </div>
+          <span class="badge standby" id="gweb-engine-badge">未启动</span>
+        </div>
+        <div id="gweb-panel-body"></div>
+      </div>
+
+      <div class="card session-policy-card" style="margin-top:12px">
+        <div class="card-head">
+          <div>
+            <div class="route-title">混合盲评、蜂群协同与 Worktree 三路无痕审查策略</div>
+            <div class="route-desc">融合多模型早停盲评 (quorum)、自动冷却降级与 <code>git apply --3way</code> 无痕合并</div>
+          </div>
+          <button class="btn ghost small" id="btn-reset-health" type="button">清除模型冷却</button>
+        </div>
+        <div class="mix-switches-row" style="display:flex;flex-wrap:wrap;gap:12px;margin-top:8px">
+          <label class="route-desc" style="display:flex;align-items:center;gap:5px;cursor:pointer">
+            <input type="checkbox" id="cb-blind-review-mix" />
+            <span>高风险/Review 并发盲评</span>
+          </label>
+          <label class="route-desc" style="display:flex;align-items:center;gap:5px;cursor:pointer">
+            <input type="checkbox" id="cb-swarm-mix" />
+            <span>蜂群 (/swarm) 混合启用外部军团</span>
+          </label>
+          <label class="route-desc" style="display:flex;align-items:center;gap:5px;cursor:pointer">
+            <input type="checkbox" id="cb-review-before-merge" />
+            <span>Worktree 先审 Diff 再合并</span>
+          </label>
+        </div>
+        <div id="health-ledger-summary" class="route-desc" style="margin-top:8px"></div>
+      </div>
+
+      <div class="card session-policy-card" style="margin-top:12px">
+        <div class="card-head">
+          <div>
+            <div class="route-title">下游子代理会话复用（防多开窗口）</div>
+            <div class="route-desc" id="session-pool-meta">已绑定 0 个持久会话槽位 · 并发超载时按需扩容</div>
+          </div>
+          <button class="btn ghost small" id="btn-reset-sessions" type="button">重置会话池</button>
+        </div>
+        <div class="session-policy-row">
+          <span class="hint">默认同项目共用主会话，不重复开启新窗口</span>
+          <select id="session-scope-select">
+            <option value="project">同项目共用同一子代理会话（并发时按需开新槽 · 推荐）</option>
+            <option value="conversation">同 Antigravity 对话共用同一子代理会话</option>
+            <option value="none">不复用（每次任务均新建独立对话）</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="section-head" style="margin-top:16px">
+        <h2>大脑 · 小脑 · 手脚 默认角色路由与推理强度</h2>
+        <div class="actions">
+          <span class="hint">修改下拉即自动保存生效</span>
+          <button class="btn ghost small" id="btn-save-routes" type="button">保存全部路由</button>
+        </div>
+      </div>
+      <div class="route-list" id="route-list"></div>
+    </section>
+
+    <section class="panel" id="tab-direct">
+      <div class="section-head">
+        <h2>零宿主额度直连舱（外部模型应急接管）</h2>
+        <span class="hint">不消耗 Antigravity 云端额度 · 同项目自动共用下游会话</span>
+      </div>
+
+      <div class="card direct-handoff-card" style="margin-bottom:10px">
+        <div class="card-head">
+          <div class="route-title">工作区与左侧对话上下文衔接</div>
+          <span class="badge standby" id="direct-handoff-status">正在检测左侧上下文...</span>
+        </div>
+        <div class="form-grid" style="margin-top:6px">
+          <label class="field">
+            <span>工作区目录（自动关联当前打开的项目）</span>
+            <input id="direct-cwd" type="text" placeholder="/path/to/project" />
+          </label>
+          <div class="direct-toolbar">
+            <label class="route-desc" style="display:flex;align-items:center;gap:6px;cursor:pointer">
+              <input id="direct-inherit-cb" type="checkbox" checked />
+              <span>首次发送自动继承左侧当前对话上下文</span>
+            </label>
+            <div class="actions">
+              <button class="btn ghost small" id="btn-direct-resync" type="button">重读左侧上下文</button>
+              <button class="btn ghost small" id="btn-direct-handoff" type="button">沉淀至记忆巢</button>
+              <button class="btn danger small" id="btn-direct-clear" type="button">清空记录</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card direct-controls-card" style="margin-bottom:10px">
+        <div class="three-col">
+          <label class="field">
+            <span>执行模型（仅列零宿主额度模型）</span>
+            <select id="direct-model-select"></select>
+          </label>
+          <label class="field">
+            <span>推理强度</span>
+            <select id="direct-effort-select"></select>
+          </label>
+          <label class="field">
+            <span>工作区权限</span>
+            <select id="direct-perm-select">
+              <option value="workspace-exec" selected>读写文件 + 执行命令</option>
+              <option value="workspace-write">仅读写工作区文件</option>
+              <option value="read-only">纯问答（只读不改文件）</option>
+            </select>
+          </label>
+        </div>
+      </div>
+
+      <div class="chat-box" id="direct-chat-box"></div>
+
+      <div class="composer-box">
+        <textarea id="direct-input" rows="3" placeholder="在这里继续你的任务或提问（支持 @厂商:模型#推理强度，例如 @gweb:pro#high 或 @gweb-search，按 Ctrl+Enter 或 Cmd+Enter 发送）"></textarea>
+        <div class="actions" style="justify-content:space-between;margin-top:6px">
+          <span class="hint" id="direct-thread-meta">就绪</span>
+          <button class="btn primary" id="btn-direct-send" type="button">发送直连指令</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" id="tab-providers">
+      <div class="section-head">
+        <h2>第三方厂商 API 接入（支持 OpenAI / Anthropic / Gemini 协议）</h2>
+        <span class="hint">导入后即可用 @厂商ID:模型#推理强度 在对话中直接调用</span>
+      </div>
+
+      <div class="card" style="margin-bottom:12px">
+        <div class="route-title" style="margin-bottom:6px">1. 快速选择主流厂商预设（一键填充参数）</div>
+        <div class="preset-chips" id="preset-chips"></div>
+      </div>
+
+      <div class="card" style="margin-bottom:12px">
+        <div class="card-head">
+          <div class="route-title">2. 添加 / 编辑 API 厂商</div>
+          <button class="btn ghost small" id="btn-reset-provider-form" type="button">清空重置</button>
+        </div>
+        <div class="form-grid" style="margin-top:8px">
+          <div class="two-col">
+            <label class="field">
+              <span>厂商标识 ID（用于 @调用）</span>
+              <input id="p-id" type="text" placeholder="如 deepseek / siliconflow / openrouter" />
+            </label>
+            <label class="field">
+              <span>显示名称</span>
+              <input id="p-name" type="text" placeholder="如 DeepSeek 官方 / 硅基流动" />
+            </label>
+          </div>
+          <div class="three-col">
+            <label class="field">
+              <span>API 协议类型</span>
+              <select id="p-protocol">
+                <option value="openai">OpenAI 兼容 (/chat/completions)</option>
+                <option value="openai-responses">OpenAI Responses (/v1/responses)</option>
+                <option value="anthropic">Anthropic Messages (/v1/messages)</option>
+                <option value="gemini">Google Gemini (/v1beta)</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>默认模型名</span>
+              <input id="p-default-model" type="text" placeholder="如 deepseek-chat" />
+            </label>
+            <label class="field">
+              <span>默认推理强度</span>
+              <select id="p-default-effort">
+                <option value="default">默认 (不覆盖)</option>
+                <option value="none">不思考</option>
+                <option value="minimal">极低</option>
+                <option value="low">低</option>
+                <option value="medium">中</option>
+                <option value="high">高</option>
+                <option value="xhigh">极高</option>
+                <option value="max">最高</option>
+              </select>
+            </label>
+          </div>
+          <label class="field">
+            <span>API Base URL</span>
+            <input id="p-base-url" type="text" placeholder="https://api.deepseek.com/v1" />
+          </label>
+          <label class="field">
+            <span>API Key</span>
+            <div class="key-row">
+              <input id="p-api-key" type="password" placeholder="sk-... (保存后即刻可用)" />
+              <button class="btn ghost small" id="btn-toggle-key" type="button">显示</button>
+            </div>
+          </label>
+          <label class="field">
+            <span>可用模型列表（逗号或换行分隔，也可点击右侧自动拉取）</span>
+            <textarea id="p-models" rows="2" placeholder="deepseek-chat, deepseek-reasoner"></textarea>
+          </label>
+          <div class="actions" style="justify-content:space-between;margin-top:4px">
+            <div class="actions">
+              <button class="btn ghost" id="btn-fetch-models" type="button">拉取远程模型</button>
+              <button class="btn ghost" id="btn-test-provider" type="button">测试连通性</button>
+            </div>
+            <button class="btn primary" id="btn-save-provider" type="button">保存厂商</button>
+          </div>
+          <div class="probe-result" id="provider-probe-result" hidden></div>
+        </div>
+      </div>
+
+      <div class="section-head">
+        <h2>已接入第三方 API 列表</h2>
+        <div class="actions">
+          <button class="btn ghost small" id="btn-sync-powertools" type="button">同步 Powertools 共享供应商</button>
+          <span class="hint" id="custom-provider-count">0 个厂商</span>
+        </div>
+      </div>
+      <div id="custom-provider-list" class="runs-list" style="margin-bottom:14px"></div>
+
+      <div class="card" style="margin-bottom:12px" id="ecosystem-bridge-card">
+        <div class="card-head">
+          <div>
+            <div class="route-title">外部 ACP 编码 Agent 生态 &amp; Powertools 伴生桥接</div>
+            <div class="route-desc" id="ecosystem-summary">正在探测本机 ACP Agent 与伴生适配器状态...</div>
+          </div>
+          <button class="btn ghost small" id="btn-toggle-companion" type="button">安装 Powertools 伴生桥接</button>
+        </div>
+        <div id="external-agents-grid" class="preset-chips" style="margin-top:8px"></div>
+      </div>
+
+      <details class="card">
+        <summary class="route-title" style="cursor:pointer">3. CC-Switch / JSON / .env 批量导入（粘贴即解析）</summary>
+        <div class="form-grid" style="margin-top:10px">
+          <div class="route-desc">支持直接粘贴 CC-Switch 导出的 JSON 配置、Fleet 厂商列表 JSON，或 <code>OPENAI_BASE_URL=... / OPENAI_API_KEY=... / ANTHROPIC_BASE_URL=... / DEEPSEEK_API_KEY=...</code> 环境变量块。</div>
+          <textarea id="import-raw-text" rows="5" placeholder='粘贴 CC-Switch JSON 或环境变量文本，例如：&#10;DEEPSEEK_API_KEY=sk-xxxx&#10;或 {"name":"SiliconFlow","settingsConfig":{"env":{"OPENAI_BASE_URL":"https://api.siliconflow.cn/v1","OPENAI_API_KEY":"sk-..."}}}'></textarea>
+          <div class="actions" style="justify-content:flex-end">
+            <button class="btn primary" id="btn-import-providers" type="button">一键解析并导入</button>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <section class="panel" id="tab-runs">
+      <div class="section-head">
+        <h2>近期协同任务、Worktree Diff 审查与 L1 实时黑板</h2>
+      </div>
+      <div id="diff-preview-modal" class="card" hidden style="margin-bottom:10px"></div>
+      <div id="runs-list" class="runs-list"></div>
+    </section>
+
+    <section class="panel" id="tab-memory">
+      <div class="section-head">
+        <h2>L2 双模记忆巢（Git 私有仓库 + 本地离线镜像）</h2>
+        <div class="actions">
+          <button class="btn ghost" id="btn-mem-sync" type="button">立即对齐同步</button>
+        </div>
+      </div>
+      <div class="meta-card" id="memory-meta"></div>
+      <div class="search-bar">
+        <input id="mem-query" type="text" placeholder="按任务关键词检索跨平台共享记忆..." />
+        <button class="btn primary" id="btn-mem-search" type="button">检索</button>
+      </div>
+      <div id="memory-results" class="memory-results"></div>
+    </section>
+
+    <section class="panel" id="tab-slots">
+      <div class="section-head">
+        <h2>多模态外接插槽（生图 / 视频）</h2>
+        <button class="btn primary" id="btn-save-slots" type="button">保存插槽配置</button>
+      </div>
+      <div class="form-grid" id="slots-form"></div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" hidden></div>
+  <script src="/app.js?v=1.7.0"></script>
+</body>
+</html>
